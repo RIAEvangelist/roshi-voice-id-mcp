@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.RIAEvangelist/roshi-voice-id-mcp",
+  "description": "100% local shared voice recognition, speaker verification, content-addressed voiceprint deduplication, and multi-app speaker identity registry MCP.",
+  "repository": {
+    "url": "https://github.com/RIAEvangelist/roshi-voice-id-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "roshi-voice-id-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

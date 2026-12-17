@@ -1,0 +1,48 @@
+{
+  "id": "roshi-voice-id-mcp",
+  "name": "roshi-voice-id-mcp",
+  "displayName": "Roshi's Voice ID MCP",
+  "version": "0.1.0",
+  "description": "100% local shared voice recognition, speaker verification, content-addressed voiceprint deduplication, and multi-app speaker identity registry MCP.",
+  "author": {
+    "name": "RIAEvangelist (Roshi)",
+    "url": "https://github.com/RIAEvangelist"
+  },
+  "homepage": "https://riaevangelist.github.io/roshi-voice-id-mcp/",
+  "repository": "https://github.com/RIAEvangelist/roshi-voice-id-mcp",
+  "license": "MIT",
+  "icon": "./assets/logo.png",
+  "logo": "assets/logo.png",
+  "banner": "./assets/roshi-voice-id-mcp-header.png",
+  "skills": "./skills/",
+  "rules": "./rules/",
+  "mcpServers": "./mcp_config.json",
+  "daemon": {
+    "port": 8817,
+    "hostname": "roshi.voice-id.local",
+    "health_path": "/api/v1/health",
+    "args": [
+      "-m",
+      "voice_id_mcp.cli",
+      "hosting",
+      "run"
+    ]
+  },
+  "keywords": [
+    "voice-id",
+    "voice-recognition",
+    "speaker-recognition",
+    "speaker-verification",
+    "voiceprint",
+    "deduplication",
+    "shared-identity",
+    "mcp"
+  ],
+  "suggestedPrompts": [
+    "Run voice_id_doctor to inspect local voiceprint engines, deduplication savings, and sibling MCPs",
+    "Enroll a speaker's voice clip into the shared deduplicated Voice ID vault",
+    "Identify who is speaking in an audio recording or diarized transcript timeline",
+    "Verify whether an audio clip matches a specific enrolled speaker",
+    "Open Roshi's Voice ID Studio at https://roshi.voice-id.local/"
+  ]
+}

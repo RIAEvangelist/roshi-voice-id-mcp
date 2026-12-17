@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Multi-App Integration — Roshi's Voice ID MCP</title>
+<link rel="icon" type="image/png" href="assets/logo.png" />
+<style>
+  :root { --bg:#08101c; --card:#0f1b2d; --gold:#d4a853; --gold2:#f3d082; --cyan:#38bdf8; --text:#e6edf7; --muted:#93a6c2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  nav { display:flex; align-items:center; justify-content:space-between; padding:14px 24px; border-bottom:1px solid rgba(212,168,83,.25); background:rgba(8,16,28,.92); flex-wrap:wrap; gap:12px; }
+  .nav-brand { display:flex; align-items:center; gap:10px; font-weight:700; color:#fff; text-decoration:none; }
+  .nav-brand img { width:34px; height:34px; object-fit:contain; }
+  .nav-links { display:flex; gap:18px; flex-wrap:wrap; }
+  .nav-links a { color:var(--muted); text-decoration:none; font-weight:600; font-size:.9rem; }
+  .nav-links a:hover, .nav-links a.active { color:var(--gold2); }
+  main { max-width:960px; margin:0 auto; padding:28px 22px 60px; }
+  .card { background:var(--card); border:1px solid rgba(212,168,83,.22); border-radius:14px; padding:20px; margin-bottom:18px; }
+  h1, h2 { color:var(--gold2); }
+  pre { background:#050b14; border:1px solid rgba(56,189,248,.22); border-radius:10px; padding:14px; overflow-x:auto; font-size:.84rem; color:#dbeafe; }
+  a { color:var(--cyan); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="index.html"><img src="assets/logo.png" alt="Logo" />Roshi's Voice ID MCP</a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a>
+    <a class="active" href="integration.html">Multi-App Integration</a>
+    <a href="privacy.html">Biometric Privacy</a>
+    <a href="https://github.com/RIAEvangelist/roshi-voice-id-mcp">GitHub Repo</a>
+  </div>
+</nav>
+<main>
+  <h1>Multi-App &amp; AI Host Integration</h1>
+  <div class="card">
+    <h2>Drop-In REST API (<code>https://roshi.voice-id.local/</code>)</h2>
+    <p>Any local app (Live Chat, Transcription, Recorder, FTR, Audio Sentiment, Arcane OS, Python, Node) queries the same deduplicated vault:</p>
+    <pre>POST https://roshi.voice-id.local/api/v1/identify
+{
+  "audio_path": "/path/to/segment_16k.wav",
+  "app_id": "roshi-live-chat-mcp"
+}
+
+// Response (roshi.identity.v1)
+{
+  "ok": true,
+  "matched": true,
+  "decision": "matched",
+  "person_id": "per_9a4c1b7e02f1",
+  "display_name": "Alex Rivera",
+  "role": "Host",
+  "confidence": 0.93,
+  "similarity": 0.91
+}</pre>
+  </div>
+  <div class="card">
+    <h2>Timeline Diarization Cluster Mapping</h2>
+    <pre>POST https://roshi.voice-id.local/api/v1/identify/timeline
+{
+  "audio_path": "/path/to/hearing_or_meeting.wav",
+  "app_id": "roshi-transcription-mcp",
+  "segments": [
+    {"cluster_id": "D0", "start_ms": 1200, "end_ms": 5400},
+    {"cluster_id": "D1", "start_ms": 5600, "end_ms": 11200}
+  ]
+}</pre>
+  </div>
+  <div class="card">
+    <h2>Hermes, OpenClaw, Antigravity, Codex &amp; Claude Code</h2>
+    <pre>{
+  "mcpServers": {
+    "roshi-voice-id-mcp": {
+      "command": "python",
+      "args": ["bootstrap_mcp.py"]
+    }
+  }
+}</pre>
+  </div>
+</main>
+</body>
+</html>

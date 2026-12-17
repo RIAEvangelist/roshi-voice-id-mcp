@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Biometric Privacy — Roshi's Voice ID MCP</title>
+<link rel="icon" type="image/png" href="assets/logo.png" />
+<style>
+  :root { --bg:#08101c; --card:#0f1b2d; --gold:#d4a853; --gold2:#f3d082; --cyan:#38bdf8; --text:#e6edf7; --muted:#93a6c2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  nav { display:flex; align-items:center; justify-content:space-between; padding:14px 24px; border-bottom:1px solid rgba(212,168,83,.25); background:rgba(8,16,28,.92); flex-wrap:wrap; gap:12px; }
+  .nav-brand { display:flex; align-items:center; gap:10px; font-weight:700; color:#fff; text-decoration:none; }
+  .nav-brand img { width:34px; height:34px; object-fit:contain; }
+  .nav-links { display:flex; gap:18px; flex-wrap:wrap; }
+  .nav-links a { color:var(--muted); text-decoration:none; font-weight:600; font-size:.9rem; }
+  .nav-links a:hover, .nav-links a.active { color:var(--gold2); }
+  main { max-width:960px; margin:0 auto; padding:28px 22px 60px; }
+  .card { background:var(--card); border:1px solid rgba(212,168,83,.22); border-radius:14px; padding:20px; margin-bottom:18px; }
+  h1, h2 { color:var(--gold2); }
+  a { color:var(--cyan); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="index.html"><img src="assets/logo.png" alt="Logo" />Roshi's Voice ID MCP</a>
+  <div class="nav-links">
+    <a href="index.html">Overview</a>
+    <a href="integration.html">Multi-App Integration</a>
+    <a class="active" href="privacy.html">Biometric Privacy</a>
+    <a href="https://github.com/RIAEvangelist/roshi-voice-id-mcp">GitHub Repo</a>
+  </div>
+</nav>
+<main>
+  <h1>Biometric Privacy &amp; Local Sovereignty</h1>
+  <div class="card">
+    <h2>Zero Cloud Biometrics</h2>
+    <p>All audio decoding, voiceprint extraction, SQLite FTS5 indexing, and cosine matching execute strictly on your local machine. No voice samples or embeddings ever leave your hardware.</p>
+  </div>
+  <div class="card">
+    <h2>Embedding-Only Mode &amp; CLI Policy Locks</h2>
+    <p>Toggle <code>store_audio_clips=false</code> to retain mathematical embeddings without keeping raw audio files. Lock your privacy policy via <code>roshi-voice-id-cli policy lock</code> so MCP agents cannot weaken ignore lists or consent gates.</p>
+  </div>
+  <div class="card">
+    <h2>Honest Probabilistic Scope</h2>
+    <p>Voice ID is designed for speaker attribution, live room labeling, and multi-app personalization — never as forensic legal authentication or a sole high-security biometric gate.</p>
+  </div>
+</main>
+</body>
+</html>
