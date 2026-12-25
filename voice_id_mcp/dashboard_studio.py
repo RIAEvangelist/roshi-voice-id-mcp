@@ -14,7 +14,7 @@ from . import CANONICAL_URL, LOCAL_HOSTNAME, SERVICE_ID, SERVICE_NAME, __version
 
 def render_dashboard_html() -> str:
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,6 +39,7 @@ def render_dashboard_html() -> str:
     --radius: 14px;
   }}
   * {{ box-sizing: border-box; }}
+  html, body {{ max-width: 100%; overflow-x: hidden; }}
   body {{
     margin: 0;
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -50,6 +51,21 @@ def render_dashboard_html() -> str:
   }}
   a {{ color: var(--cyan); text-decoration: none; }}
   a:hover {{ text-decoration: underline; }}
+  :focus-visible {{ outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 6px; }}
+  .skip-link {{
+    position: fixed; top: -120px; inset-inline-start: 16px; z-index: 999;
+    background: var(--gold-bright); color: #08101c; font-weight: 700; font-size: 0.9rem;
+    padding: 9px 14px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }}
+  .skip-link:focus, .skip-link:focus-visible {{ top: 12px; text-decoration: none; }}
+  .sr-only {{
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }}
+  .locale-select {{
+    background: rgba(13,24,41,0.9); color: var(--text); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 10px; font-size: 0.78rem; cursor: pointer; width: auto;
+  }}
 
   /* Header */
   header {{
@@ -107,19 +123,19 @@ def render_dashboard_html() -> str:
   .panel.active {{ display: block; }}
 
   /* Cards & Forms */
-  .grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }}
+  .grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }}
   .card {{
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 18px; margin-bottom: 16px;
+    padding: 18px; margin-bottom: 16px; min-width: 0;
   }}
-  .card h2 {{ margin: 0 0 12px; font-size: 1.02rem; color: var(--gold-bright); display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
+  .card h2 {{ margin: 0 0 12px; font-size: 1.02rem; color: var(--gold-bright); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }}
   .card h3 {{ margin: 0 0 8px; font-size: 0.92rem; color: var(--cyan); }}
   label {{ display: block; font-size: 0.78rem; color: var(--muted); margin: 10px 0 4px; }}
-  input[type="text"], input[type="number"], select, textarea {{
+  input[type="text"], input[type="number"], select:not(.locale-select), textarea {{
     width: 100%; background: rgba(8,16,28,0.9); border: 1px solid rgba(147,166,194,0.28);
     color: var(--text); border-radius: 9px; padding: 9px 11px; font-size: 0.88rem;
   }}
-  input:focus, select:focus, textarea:focus {{ outline: none; border-color: var(--cyan); }}
+  input:focus, select:focus, textarea:focus {{ border-color: var(--cyan); }}
   .row {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
   .btn {{
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -135,10 +151,10 @@ def render_dashboard_html() -> str:
   @keyframes pulse {{ 0%, 100% {{ box-shadow: 0 0 0 0 rgba(248,113,113,0.5); }} 50% {{ box-shadow: 0 0 0 8px rgba(248,113,113,0); }} }}
 
   /* Speaker cards */
-  .person-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }}
+  .person-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 12px; }}
   .person-card {{
     background: rgba(10, 20, 35, 0.9); border: 1px solid rgba(56,189,248,0.22);
-    border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
   }}
   .person-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }}
   .person-name {{ font-weight: 700; font-size: 0.98rem; color: #fff; }}
@@ -153,12 +169,13 @@ def render_dashboard_html() -> str:
   .bar-wrap {{ height: 7px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-top: 4px; }}
   .bar-fill {{ height: 100%; background: linear-gradient(90deg, var(--gold), var(--cyan)); border-radius: 999px; }}
 
-  table {{ width: 100%; border-collapse: collapse; font-size: 0.84rem; }}
-  th, td {{ text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(147,166,194,0.14); }}
+  .table-wrap {{ width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 540px; }}
+  th, td {{ text-align: start; padding: 9px 10px; border-bottom: 1px solid rgba(147,166,194,0.14); }}
   th {{ color: var(--gold); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; }}
   pre {{
     background: #050b14; border: 1px solid rgba(56,189,248,0.2); border-radius: 10px;
-    padding: 12px; overflow-x: auto; font-size: 0.78rem; color: #dbeafe; line-height: 1.45;
+    padding: 12px; overflow-x: auto; max-width: 100%; font-size: 0.78rem; color: #dbeafe; line-height: 1.45;
   }}
 
   /* Zen Mokugyo Loader */
@@ -211,55 +228,70 @@ def render_dashboard_html() -> str:
     max-width: 520px; width: 100%; padding: 22px; box-shadow: 0 24px 70px rgba(0,0,0,0.7);
   }}
   .toast {{
-    position: fixed; bottom: 18px; right: 18px; z-index: 100;
+    position: fixed; bottom: 18px; inset-inline-end: 18px; z-index: 100;
     background: #0e1e36; border: 1px solid var(--cyan); color: #fff;
     padding: 10px 16px; border-radius: 10px; font-size: 0.84rem; display: none;
+    max-width: calc(100vw - 36px);
   }}
   .toast.show {{ display: block; }}
+  @media (max-width: 720px) {{
+    header {{ padding: 10px 14px; }}
+    main {{ padding: 14px 12px 42px; }}
+    .tab {{ padding: 8px 11px; font-size: 0.84rem; }}
+    #roster-search {{ width: 100% !important; }}
+  }}
+  @media (prefers-reduced-motion: reduce) {{
+    .mokugyo-body, .mokugyo-mallet, .mokugyo-ripple, .btn.recording {{ animation: none !important; }}
+    * {{ transition: none !important; }}
+  }}
 </style>
 </head>
 <body>
-<header>
+<a class="skip-link" href="#main-studio" data-i18n="skip">Skip to main studio content</a>
+<div id="voiceLiveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<header role="banner">
   <div class="brand">
-    <img src="/assets/logo.png" alt="Roshi's Voice ID MCP Logo" />
+    <img src="/assets/logo.png" alt="" aria-hidden="true" />
     <div>
-      <h1>{SERVICE_NAME}</h1>
-      <div class="sub">Shared Local Voiceprints · Zero Duplication · v{__version__}</div>
+      <h1 data-i18n="brand.title">{SERVICE_NAME}</h1>
+      <div class="sub" data-i18n="brand.sub">Shared Local Voiceprints · Zero Duplication · v{__version__}</div>
     </div>
   </div>
   <div class="header-actions">
     <span id="badge-engine" class="pill gold">Engine: acoustic_v1</span>
-    <button id="btn-hosting" class="pill local" onclick="openShareModal()">LOCAL ONLY</button>
-    <a class="pill" href="https://roshi.face-id.local/" target="_blank" rel="noopener">Twin: Face ID</a>
-    <button id="btn-install-app" class="pill gold hidden" onclick="installDesktopApp()">Install App</button>
-    <button class="pill" onclick="refreshAll()">Refresh</button>
+    <button type="button" id="btn-hosting" class="pill local" onclick="openShareModal()">LOCAL ONLY</button>
+    <a class="pill" href="https://roshi.face-id.local/" target="_blank" rel="noopener noreferrer" data-i18n="link.twin">Twin: Face ID</a>
+    <button type="button" id="btn-install-app" class="pill gold hidden" onclick="installDesktopApp()" data-i18n="btn.installApp">Install App</button>
+    <button type="button" class="pill" onclick="refreshAll()" data-i18n="btn.refresh">Refresh</button>
+    <select id="studioLocaleSelect" class="locale-select" aria-label="Language"></select>
   </div>
 </header>
 
-<main>
-  <section class="kpi-grid">
-    <div class="kpi"><div class="lbl">Canonical People</div><div id="kpi-persons" class="val">0</div><div class="hint">Shared with Face ID &amp; Rosters</div></div>
-    <div class="kpi"><div class="lbl">Unique Voice Clips</div><div id="kpi-blobs" class="val">0</div><div id="kpi-voiced" class="hint">0.0s voiced speech</div></div>
-    <div class="kpi"><div class="lbl">Dedup Hits Saved</div><div id="kpi-dedup" class="val">0</div><div id="kpi-saved" class="hint">0 KB avoided across apps</div></div>
-    <div class="kpi"><div class="lbl">Connected Apps</div><div id="kpi-apps" class="val">0</div><div class="hint">Zero-copy REST + MCP clients</div></div>
+<main id="main-studio" tabindex="-1">
+  <section class="kpi-grid" aria-label="Vault telemetry summary">
+    <div class="kpi"><div class="lbl" data-i18n="kpi.people">Canonical People</div><div id="kpi-persons" class="val">0</div><div class="hint">Shared with Face ID &amp; Rosters</div></div>
+    <div class="kpi"><div class="lbl" data-i18n="kpi.clips">Unique Voice Clips</div><div id="kpi-blobs" class="val">0</div><div id="kpi-voiced" class="hint">0.0s voiced speech</div></div>
+    <div class="kpi"><div class="lbl" data-i18n="kpi.dedup">Dedup Hits Saved</div><div id="kpi-dedup" class="val">0</div><div id="kpi-saved" class="hint">0 KB avoided across apps</div></div>
+    <div class="kpi"><div class="lbl" data-i18n="kpi.apps">Connected Apps</div><div id="kpi-apps" class="val">0</div><div class="hint">Zero-copy REST + MCP clients</div></div>
   </section>
 
-  <nav class="tabs">
-    <button class="tab active" data-tab="roster" onclick="switchTab('roster')">Voiceprint Roster</button>
-    <button class="tab" data-tab="lab" onclick="switchTab('lab')">Enroll &amp; Identify Lab</button>
-    <button class="tab" data-tab="apps" onclick="switchTab('apps')">Connected Apps &amp; Dedup</button>
-    <button class="tab" data-tab="engines" onclick="switchTab('engines')">Engines &amp; Privacy</button>
-    <button class="tab" data-tab="connect" onclick="switchTab('connect')">Connect (Hermes · MCP · API)</button>
+  <nav class="tabs" role="tablist" aria-label="Voice ID Studio sections">
+    <button type="button" class="tab active" id="tab-roster" role="tab" aria-selected="true" aria-controls="panel-roster" tabindex="0" data-tab="roster" onclick="switchTab('roster')" data-i18n="tab.roster">Voiceprint Roster</button>
+    <button type="button" class="tab" id="tab-lab" role="tab" aria-selected="false" aria-controls="panel-lab" tabindex="-1" data-tab="lab" onclick="switchTab('lab')" data-i18n="tab.lab">Enroll &amp; Identify Lab</button>
+    <button type="button" class="tab" id="tab-apps" role="tab" aria-selected="false" aria-controls="panel-apps" tabindex="-1" data-tab="apps" onclick="switchTab('apps')" data-i18n="tab.apps">Connected Apps &amp; Dedup</button>
+    <button type="button" class="tab" id="tab-engines" role="tab" aria-selected="false" aria-controls="panel-engines" tabindex="-1" data-tab="engines" onclick="switchTab('engines')" data-i18n="tab.engines">Engines &amp; Privacy</button>
+    <button type="button" class="tab" id="tab-connect" role="tab" aria-selected="false" aria-controls="panel-connect" tabindex="-1" data-tab="connect" onclick="switchTab('connect')" data-i18n="tab.connect">Connect (Hermes · MCP · API)</button>
   </nav>
 
   <!-- TAB 1: ROSTER -->
-  <section id="panel-roster" class="panel active">
+  <section id="panel-roster" class="panel active" role="tabpanel" aria-labelledby="tab-roster" tabindex="0">
     <div class="card">
       <h2>
-        <span>Shared Speaker &amp; Person Registry</span>
+        <span data-i18n="roster.heading">Shared Speaker &amp; Person Registry</span>
         <div class="row">
-          <input id="roster-search" type="text" placeholder="Search name, alias, role, tag..." style="width:240px" oninput="loadPersons()" />
-          <button class="btn cyan" onclick="switchTab('lab')">+ Enroll Voice</button>
+          <label for="roster-search" class="sr-only">Search speakers</label>
+          <input id="roster-search" type="text" data-i18n-placeholder="roster.searchPh" placeholder="Search name, alias, role, tag..." style="width:240px" oninput="loadPersons()" />
+          <button type="button" class="btn cyan" onclick="switchTab('lab')" data-i18n="btn.enrollVoice">+ Enroll Voice</button>
         </div>
       </h2>
       <div id="person-grid" class="person-grid"></div>
@@ -267,20 +299,20 @@ def render_dashboard_html() -> str:
   </section>
 
   <!-- TAB 2: ENROLL & IDENTIFY LAB -->
-  <section id="panel-lab" class="panel">
+  <section id="panel-lab" class="panel" role="tabpanel" aria-labelledby="tab-lab" tabindex="0">
     <div class="grid-2">
       <div class="card">
-        <h2>Enroll Person Voiceprint</h2>
+        <h2 data-i18n="lab.enrollHeading">Enroll Person Voiceprint</h2>
         <div class="meta-line">Enroll once here (or from any connected app). Duplicate audio clips are automatically SHA-256 deduplicated across all apps.</div>
-        <label>Person Display Name</label>
+        <label for="enr-name">Person Display Name</label>
         <input id="enr-name" type="text" placeholder="e.g. Alex Rivera" />
         <div class="row">
-          <div style="flex:1">
-            <label>Role / Title (optional)</label>
+          <div style="flex:1;min-width:160px">
+            <label for="enr-role">Role / Title (optional)</label>
             <input id="enr-role" type="text" placeholder="e.g. Host, Engineer, Clinician" />
           </div>
-          <div style="flex:1">
-            <label>Entity Type</label>
+          <div style="flex:1;min-width:140px">
+            <label for="enr-type">Entity Type</label>
             <select id="enr-type">
               <option value="human">Human</option>
               <option value="ai_agent">AI Agent</option>
@@ -289,88 +321,92 @@ def render_dashboard_html() -> str:
           </div>
         </div>
         <div class="row">
-          <div style="flex:1">
-            <label>Source App ID</label>
+          <div style="flex:1;min-width:160px">
+            <label for="enr-app">Source App ID</label>
             <input id="enr-app" type="text" value="roshi-voice-id-studio" />
           </div>
-          <div style="flex:1">
-            <label>Tags (comma-separated)</label>
+          <div style="flex:1;min-width:160px">
+            <label for="enr-tags">Tags (comma-separated)</label>
             <input id="enr-tags" type="text" placeholder="team, family, podcast" />
           </div>
         </div>
-        <label>Audio File (WAV / MP3 / M4A / FLAC) OR Record via Mic</label>
+        <label for="enr-file">Audio File (WAV / MP3 / M4A / FLAC) OR Record via Mic</label>
         <input id="enr-file" type="file" accept="audio/*,video/*" />
-        <label>Or Local Audio Path on This Machine</label>
+        <label for="enr-path">Or Local Audio Path on This Machine</label>
         <input id="enr-path" type="text" placeholder="C:/path/to/voice_sample.wav" />
         <div class="row" style="margin-top:12px">
-          <button id="btn-mic-enr" class="btn cyan" onclick="toggleMicRecord('enroll')">Record Mic (4–8s)</button>
-          <button class="btn" onclick="submitEnroll()">Enroll Voiceprint</button>
+          <button type="button" id="btn-mic-enr" class="btn cyan" onclick="toggleMicRecord('enroll')">Record Mic (4–8s)</button>
+          <button type="button" class="btn" onclick="submitEnroll()">Enroll Voiceprint</button>
         </div>
         <pre id="enr-out" style="margin-top:12px; display:none"></pre>
       </div>
 
       <div class="card">
-        <h2>Identify (1:N) &amp; Verify (1:1) Lab</h2>
+        <h2 data-i18n="lab.idHeading">Identify (1:N) &amp; Verify (1:1) Lab</h2>
         <div class="meta-line">Drop an audio clip, enter a path, or speak into your mic to test real-time speaker recognition against the shared vault.</div>
-        <label>Mode</label>
+        <label for="id-mode">Mode</label>
         <select id="id-mode" onchange="document.getElementById('id-claim-wrap').style.display = this.value === 'verify' ? 'block' : 'none'">
           <option value="identify">Identify Speaker (1:N — Who is speaking?)</option>
           <option value="verify">Verify Speaker (1:1 — Is this a specific person?)</option>
         </select>
         <div id="id-claim-wrap" style="display:none">
-          <label>Claimed Person (name, slug, or person_id)</label>
+          <label for="id-claim">Claimed Person (name, slug, or person_id)</label>
           <input id="id-claim" type="text" placeholder="e.g. Alex Rivera" />
         </div>
-        <label>Audio File OR Record via Mic</label>
+        <label for="id-file">Audio File OR Record via Mic</label>
         <input id="id-file" type="file" accept="audio/*,video/*" />
-        <label>Or Local Audio Path</label>
+        <label for="id-path">Or Local Audio Path</label>
         <input id="id-path" type="text" placeholder="C:/path/to/test_clip.wav" />
         <div class="row" style="margin-top:12px">
-          <button id="btn-mic-id" class="btn cyan" onclick="toggleMicRecord('identify')">Record Mic &amp; Test</button>
-          <button class="btn" onclick="submitIdentify()">Run Recognition</button>
+          <button type="button" id="btn-mic-id" class="btn cyan" onclick="toggleMicRecord('identify')">Record Mic &amp; Test</button>
+          <button type="button" class="btn" onclick="submitIdentify()">Run Recognition</button>
         </div>
-        <div id="id-visual" style="margin-top:14px"></div>
+        <div id="id-visual" style="margin-top:14px" aria-live="polite"></div>
         <pre id="id-out" style="margin-top:10px; display:none"></pre>
       </div>
     </div>
   </section>
 
   <!-- TAB 3: APPS & DEDUP -->
-  <section id="panel-apps" class="panel">
+  <section id="panel-apps" class="panel" role="tabpanel" aria-labelledby="tab-apps" tabindex="0">
     <div class="card">
-      <h2>Connected Apps Sharing This Voiceprint Vault</h2>
+      <h2 data-i18n="apps.heading">Connected Apps Sharing This Voiceprint Vault</h2>
       <div class="meta-line" style="margin-bottom:12px">Every app queries <code>{CANONICAL_URL}api/v1/identify</code> or calls MCP tools directly — zero duplicate audio folders, zero re-training per app.</div>
-      <table>
-        <thead><tr><th>App ID</th><th>Name</th><th>Enroll</th><th>Identify</th><th>Verify</th><th>Dedup Saves</th><th>Last Seen</th></tr></thead>
-        <tbody id="apps-tbody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">App ID</th><th scope="col">Name</th><th scope="col">Enroll</th><th scope="col">Identify</th><th scope="col">Verify</th><th scope="col">Dedup Saves</th><th scope="col">Last Seen</th></tr></thead>
+          <tbody id="apps-tbody"></tbody>
+        </table>
+      </div>
       <div class="row" style="margin-top:14px">
-        <input id="new-app-id" type="text" placeholder="app_id (e.g. roshi-live-chat-mcp)" style="flex:1" />
-        <input id="new-app-name" type="text" placeholder="Display Name" style="flex:1" />
-        <button class="btn" onclick="registerApp()">Register App</button>
+        <label for="new-app-id" class="sr-only">New app ID</label>
+        <input id="new-app-id" type="text" placeholder="app_id (e.g. roshi-live-chat-mcp)" style="flex:1;min-width:160px" />
+        <label for="new-app-name" class="sr-only">New app display name</label>
+        <input id="new-app-name" type="text" placeholder="Display Name" style="flex:1;min-width:160px" />
+        <button type="button" class="btn" onclick="registerApp()">Register App</button>
       </div>
     </div>
   </section>
 
   <!-- TAB 4: ENGINES & PRIVACY -->
-  <section id="panel-engines" class="panel">
+  <section id="panel-engines" class="panel" role="tabpanel" aria-labelledby="tab-engines" tabindex="0">
     <div class="grid-2">
       <div class="card">
-        <h2>Local Embedding Engines (0% Cloud)</h2>
+        <h2 data-i18n="eng.heading">Local Embedding Engines (0% Cloud)</h2>
         <div id="engines-list"></div>
         <div class="row" style="margin-top:12px">
-          <button class="btn cyan" onclick="reembedAll()">Re-Embed All Stored Clips</button>
+          <button type="button" class="btn cyan" onclick="reembedAll()">Re-Embed All Stored Clips</button>
         </div>
       </div>
       <div class="card">
-        <h2>Thresholds, Privacy &amp; Portable Bundles</h2>
-        <label>Match Threshold (1:N cosine, default 0.72)</label>
+        <h2 data-i18n="eng.thresholdsHeading">Thresholds, Privacy &amp; Portable Bundles</h2>
+        <label for="set-match">Match Threshold (1:N cosine, default 0.72)</label>
         <input id="set-match" type="number" step="0.01" min="0.50" max="0.98" value="0.72" />
-        <label>Verify Threshold (1:1 cosine, default 0.75)</label>
+        <label for="set-verify">Verify Threshold (1:1 cosine, default 0.75)</label>
         <input id="set-verify" type="number" step="0.01" min="0.55" max="0.98" value="0.75" />
         <div class="row" style="margin-top:12px">
-          <button class="btn" onclick="saveSettings()">Save Thresholds</button>
-          <button class="btn cyan" onclick="exportBundle()">Export Voiceprint Bundle (Embeddings Only)</button>
+          <button type="button" class="btn" onclick="saveSettings()">Save Thresholds</button>
+          <button type="button" class="btn cyan" onclick="exportBundle()">Export Voiceprint Bundle (Embeddings Only)</button>
         </div>
         <pre id="policy-box" style="margin-top:12px"></pre>
       </div>
@@ -378,9 +414,9 @@ def render_dashboard_html() -> str:
   </section>
 
   <!-- TAB 5: CONNECT -->
-  <section id="panel-connect" class="panel">
+  <section id="panel-connect" class="panel" role="tabpanel" aria-labelledby="tab-connect" tabindex="0">
     <div class="card">
-      <h2>Connect Hermes, OpenClaw, Antigravity, Codex, Claude Code &amp; Local Apps</h2>
+      <h2 data-i18n="conn.heading">Connect Hermes, OpenClaw, Antigravity, Codex, Claude Code &amp; Local Apps</h2>
       <h3>1. Drop-In HTTP REST API (Live Chat / Arcane OS / Python / Node / Shell)</h3>
       <pre>curl -k -X POST {CANONICAL_URL}api/v1/identify \\
   -H "Content-Type: application/json" \\
@@ -403,46 +439,246 @@ roshi-voice-id-cli timeline --audio full_recording.wav --app-id transcription</p
 </main>
 
 <!-- Zen Mokugyo Loader -->
-<div id="mokugyo-overlay" class="mokugyo-overlay">
+<div id="mokugyo-overlay" class="mokugyo-overlay" role="status" aria-live="polite" aria-hidden="true">
   <div class="mokugyo-card">
     <div class="mokugyo-stage">
       <div class="mokugyo-ripple"></div>
-      <img class="mokugyo-body" src="/assets/mokugyo.png" alt="Mokugyo" />
-      <img class="mokugyo-mallet" src="/assets/mokugyo-mallet.png" alt="Mallet" />
+      <img class="mokugyo-body" src="/assets/mokugyo.png" alt="Zen Mokugyo" />
+      <img class="mokugyo-mallet" src="/assets/mokugyo-mallet.png" alt="Mokugyo Mallet" />
     </div>
     <div id="mokugyo-msg" style="color:var(--gold-bright); font-weight:600; font-size:0.92rem">Listening to voiceprints...</div>
   </div>
 </div>
 
 <!-- LAN Share / Hosting Modal -->
-<div id="share-modal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
+<div id="share-modal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" aria-hidden="true" onclick="if(event.target===this)closeModal('share-modal')">
   <div class="modal">
-    <h2 style="margin-top:0; color:var(--gold-bright)">Local Hosting &amp; Intranet (LAN) Access</h2>
+    <h2 id="shareModalTitle" style="margin-top:0; color:var(--gold-bright)" data-i18n="modal.shareTitle">Local Hosting &amp; Intranet (LAN) Access</h2>
     <div id="share-content" class="meta-line">Loading...</div>
     <div class="row" style="margin-top:16px; justify-content:flex-end">
-      <button id="btn-toggle-lan" class="btn cyan" onclick="toggleIntranet()">Enable Intranet (LAN)</button>
-      <button class="btn" onclick="document.getElementById('share-modal').classList.remove('show')">Close</button>
+      <button type="button" id="btn-toggle-lan" class="btn cyan" onclick="toggleIntranet()">Enable Intranet (LAN)</button>
+      <button type="button" class="btn" onclick="closeModal('share-modal')" data-i18n="btn.close">Close</button>
     </div>
   </div>
 </div>
 
 <!-- Origin-Guarded Desktop App Install Modal -->
-<div id="install-modal" class="modal-bg">
+<div id="install-modal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" aria-hidden="true">
   <div class="modal" style="text-align:center">
-    <img src="/assets/logo.png" alt="Logo" style="width:68px; height:68px; margin-bottom:8px" />
-    <h2 style="margin:0 0 8px; color:var(--gold-bright)">Install Roshi's Voice ID Studio</h2>
+    <img src="/assets/logo.png" alt="" aria-hidden="true" style="width:68px; height:68px; margin-bottom:8px" />
+    <h2 id="installModalTitle" style="margin:0 0 8px; color:var(--gold-bright)" data-i18n="modal.installTitle">Install Roshi's Voice ID Studio</h2>
     <p class="meta-line">Install as a standalone local desktop app with auto-waking shortcut at <code>{CANONICAL_URL}</code>.</p>
     <div class="row" style="justify-content:center; margin-top:16px">
-      <button class="btn" onclick="installDesktopApp()">Install Desktop App</button>
-      <button class="pill" onclick="dismissInstall()">Not now</button>
+      <button type="button" class="btn" onclick="installDesktopApp()" data-i18n="btn.installDesktop">Install Desktop App</button>
+      <button type="button" class="pill" onclick="dismissInstall()" data-i18n="btn.notNow">Not now</button>
     </div>
   </div>
 </div>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 const CANONICAL_HOST = "{LOCAL_HOSTNAME}";
+const VOICE_STORAGE_KEY = "roshi_voice_id_studio_locale";
+const VOICE_SUPPORTED_LOCALES = ["en", "es", "zh", "hi", "ar", "pt", "fr", "ja", "de", "ko"];
+const VOICE_LOCALE_LABELS = {{
+  en: "English", es: "Español", zh: "中文", hi: "हिन्दी", ar: "العربية",
+  pt: "Português", fr: "Français", ja: "日本語", de: "Deutsch", ko: "한국어",
+}};
+const VOICE_I18N = {{
+  en: {{
+    "skip": "Skip to main studio content",
+    "link.twin": "Twin: Face ID", "btn.installApp": "Install App", "btn.refresh": "Refresh",
+    "kpi.people": "Canonical People", "kpi.clips": "Unique Voice Clips",
+    "kpi.dedup": "Dedup Hits Saved", "kpi.apps": "Connected Apps",
+    "tab.roster": "Voiceprint Roster", "tab.lab": "Enroll & Identify Lab",
+    "tab.apps": "Connected Apps & Dedup", "tab.engines": "Engines & Privacy",
+    "tab.connect": "Connect (Hermes · MCP · API)",
+    "roster.heading": "Shared Speaker & Person Registry",
+    "roster.searchPh": "Search name, alias, role, tag...",
+    "btn.enrollVoice": "+ Enroll Voice", "btn.close": "Close",
+    "btn.installDesktop": "Install Desktop App", "btn.notNow": "Not now",
+    "modal.shareTitle": "Local Hosting & Intranet (LAN) Access",
+  }},
+  es: {{
+    "skip": "Saltar al contenido principal del estudio",
+    "link.twin": "Gemelo: Face ID", "btn.installApp": "Instalar app", "btn.refresh": "Actualizar",
+    "kpi.people": "Personas canónicas", "kpi.clips": "Clips de voz únicos",
+    "kpi.dedup": "Duplicados evitados", "kpi.apps": "Apps conectadas",
+    "tab.roster": "Registro de voces", "tab.lab": "Laboratorio de registro",
+    "tab.apps": "Apps y deduplicación", "tab.engines": "Motores y privacidad",
+    "tab.connect": "Conectar (Hermes · MCP · API)",
+    "roster.heading": "Registro compartido de personas",
+    "roster.searchPh": "Buscar nombre, alias, rol...",
+    "btn.enrollVoice": "+ Registrar voz", "btn.close": "Cerrar",
+    "modal.shareTitle": "Alojamiento local y acceso Intranet (LAN)",
+  }},
+  zh: {{
+    "skip": "跳到工作室主内容",
+    "link.twin": "孪生应用：Face ID", "btn.installApp": "安装应用", "btn.refresh": "刷新",
+    "kpi.people": "标准人员数", "kpi.clips": "唯一语音片段",
+    "kpi.dedup": "已避免重复", "kpi.apps": "已连接应用",
+    "tab.roster": "声纹名录", "tab.lab": "录入与识别实验室",
+    "tab.apps": "已连应用与去重", "tab.engines": "引擎与隐私",
+    "tab.connect": "连接（Hermes · MCP · API）",
+    "roster.heading": "共享说话人与人员注册表",
+    "roster.searchPh": "搜索姓名、别名、角色…",
+    "btn.enrollVoice": "+ 录入声音", "btn.close": "关闭",
+  }},
+  hi: {{
+    "skip": "स्टूडियो मुख्य सामग्री पर जाएँ",
+    "link.twin": "ट्विन: फेस आईडी", "btn.refresh": "रीफ़्रेश",
+    "tab.roster": "वॉयसप्रिंट रोस्टर", "tab.lab": "नामांकन व पहचान लैब",
+    "tab.apps": "जुड़े ऐप्स", "tab.engines": "इंजन व गोपनीयता",
+    "tab.connect": "कनेक्ट (Hermes · MCP · API)",
+    "roster.searchPh": "नाम, उपनाम, भूमिका खोजें...", "btn.close": "बंद करें",
+  }},
+  ar: {{
+    "skip": "الانتقال إلى محتوى الاستوديو الرئيسي",
+    "link.twin": "التوأم: معرّف الوجه", "btn.installApp": "تثبيت التطبيق", "btn.refresh": "تحديث",
+    "kpi.people": "الأشخاص الموحّدون", "kpi.clips": "مقاطع صوت فريدة",
+    "kpi.dedup": "التكرارات المحفوظة", "kpi.apps": "التطبيقات المتصلة",
+    "tab.roster": "سجل البصمات الصوتية", "tab.lab": "مختبر التسجيل والتعرّف",
+    "tab.apps": "التطبيقات وإزالة التكرار", "tab.engines": "المحركات والخصوصية",
+    "tab.connect": "الاتصال (Hermes · MCP · API)",
+    "roster.heading": "سجل المتحدثين والأشخاص المشترك",
+    "roster.searchPh": "ابحث بالاسم أو اللقب أو الدور...",
+    "btn.enrollVoice": "+ تسجيل صوت", "btn.close": "إغلاق",
+    "modal.shareTitle": "الاستضافة المحلية والوصول عبر الشبكة (LAN)",
+  }},
+  pt: {{
+    "skip": "Pular para o conteúdo principal", "btn.refresh": "Atualizar",
+    "tab.roster": "Registro de vozes", "tab.lab": "Laboratório",
+    "tab.apps": "Apps e deduplicação", "tab.engines": "Motores e privacidade",
+    "tab.connect": "Conectar (Hermes · MCP · API)",
+    "roster.searchPh": "Buscar nome, apelido, papel...", "btn.close": "Fechar",
+  }},
+  fr: {{
+    "skip": "Aller au contenu principal du studio", "btn.refresh": "Actualiser",
+    "tab.roster": "Registre vocal", "tab.lab": "Labo d’enregistrement",
+    "tab.apps": "Applications et dédup", "tab.engines": "Moteurs et confidentialité",
+    "tab.connect": "Connecter (Hermes · MCP · API)",
+    "roster.searchPh": "Rechercher nom, alias, rôle...", "btn.close": "Fermer",
+  }},
+  ja: {{
+    "skip": "スタジオのメインコンテンツへスキップ", "btn.refresh": "更新",
+    "tab.roster": "声紋名簿", "tab.lab": "登録・識別ラボ",
+    "tab.apps": "連携アプリ & 重複排除", "tab.engines": "エンジン & プライバシー",
+    "tab.connect": "接続 (Hermes · MCP · API)",
+    "roster.searchPh": "名前・別名・役割を検索...", "btn.close": "閉じる",
+  }},
+  de: {{
+    "skip": "Zum Studio-Hauptinhalt springen", "btn.refresh": "Aktualisieren",
+    "tab.roster": "Stimmabdruck-Liste", "tab.lab": "Registrierungs- & Testlabor",
+    "tab.apps": "Verbundene Apps", "tab.engines": "Engines & Datenschutz",
+    "tab.connect": "Verbinden (Hermes · MCP · API)",
+    "roster.searchPh": "Name, Alias, Rolle suchen...", "btn.close": "Schließen",
+  }},
+  ko: {{
+    "skip": "스튜디오 본문으로 건너뛰기", "btn.refresh": "새로고침",
+    "tab.roster": "성문 명부", "tab.lab": "등록 및 식별 랩",
+    "tab.apps": "연결된 앱 및 중복 제거", "tab.engines": "엔진 및 개인정보",
+    "tab.connect": "연결 (Hermes · MCP · API)",
+    "roster.searchPh": "이름, 별칭, 역할 검색...", "btn.close": "닫기",
+  }},
+}};
+
+function normalizeVoiceLocale(tag) {{
+  if (!tag || typeof tag !== "string") return "";
+  const cleaned = tag.trim().replace(/_/g, "-");
+  if (!cleaned) return "";
+  try {{
+    if (typeof Intl !== "undefined" && typeof Intl.Locale === "function") {{
+      const l = new Intl.Locale(cleaned);
+      const m = typeof l.maximize === "function" ? l.maximize() : l;
+      const b = (m.language || l.language || "").toLowerCase();
+      if (VOICE_SUPPORTED_LOCALES.includes(b)) return b;
+    }}
+  }} catch {{}}
+  const p = cleaned.toLowerCase().split("-")[0];
+  return VOICE_SUPPORTED_LOCALES.includes(p) ? p : "";
+}}
+
+function resolveVoiceLocale() {{
+  try {{
+    const q = normalizeVoiceLocale(new URLSearchParams(window.location.search || "").get("lang") || "");
+    if (q) {{
+      try {{ localStorage.setItem(VOICE_STORAGE_KEY, q); }} catch {{}}
+      return q;
+    }}
+  }} catch {{}}
+  try {{
+    const s = normalizeVoiceLocale(localStorage.getItem(VOICE_STORAGE_KEY) || "");
+    if (s) return s;
+  }} catch {{}}
+  const navs = [];
+  if (Array.isArray(navigator.languages)) navs.push(...navigator.languages);
+  if (navigator.language) navs.push(navigator.language);
+  for (const c of navs) {{
+    const m = normalizeVoiceLocale(c);
+    if (m) return m;
+  }}
+  return "en";
+}}
+
+function applyVoiceLocale(loc, persist) {{
+  const code = VOICE_SUPPORTED_LOCALES.includes(loc) ? loc : "en";
+  const dict = VOICE_I18N[code] || VOICE_I18N.en;
+  const fb = VOICE_I18N.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => {{
+    const k = el.getAttribute("data-i18n");
+    const v = dict[k] || fb[k];
+    if (v) el.textContent = v;
+  }});
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {{
+    const k = el.getAttribute("data-i18n-placeholder");
+    const v = dict[k] || fb[k];
+    if (v) el.setAttribute("placeholder", v);
+  }});
+  const sel = document.getElementById("studioLocaleSelect");
+  if (sel && sel.value !== code) sel.value = code;
+  if (persist) {{
+    try {{ localStorage.setItem(VOICE_STORAGE_KEY, code); }} catch {{}}
+    const live = document.getElementById("voiceLiveStatus");
+    if (live) live.textContent = VOICE_LOCALE_LABELS[code] || code;
+  }}
+}}
+
+function initVoiceI18n() {{
+  const sel = document.getElementById("studioLocaleSelect");
+  if (sel && !sel.options.length) {{
+    for (const c of VOICE_SUPPORTED_LOCALES) {{
+      const o = document.createElement("option");
+      o.value = c;
+      o.textContent = VOICE_LOCALE_LABELS[c] || c;
+      sel.appendChild(o);
+    }}
+    sel.addEventListener("change", (ev) => applyVoiceLocale(ev.target.value, true));
+  }}
+  applyVoiceLocale(resolveVoiceLocale(), false);
+}}
+
+let _modalOpener = null;
+function openModal(id) {{
+  _modalOpener = document.activeElement;
+  const m = document.getElementById(id);
+  if (!m) return;
+  m.classList.add("show");
+  m.setAttribute("aria-hidden", "false");
+  const first = m.querySelector("button, input, select, a[href], [tabindex]:not([tabindex='-1'])");
+  if (first) setTimeout(() => first.focus(), 10);
+}}
+function closeModal(id) {{
+  const m = document.getElementById(id);
+  if (!m) return;
+  m.classList.remove("show");
+  m.setAttribute("aria-hidden", "true");
+  if (_modalOpener && typeof _modalOpener.focus === "function") _modalOpener.focus();
+  _modalOpener = null;
+}}
+
 let _deferredPrompt = null;
 let _micState = null;
 let _recordedB64 = {{ enroll: "", identify: "" }};
@@ -450,9 +686,15 @@ let _hostingMode = "local_only";
 
 function showLoader(msg) {{
   document.getElementById("mokugyo-msg").textContent = msg || "Processing voiceprint...";
-  document.getElementById("mokugyo-overlay").classList.add("show");
+  const ov = document.getElementById("mokugyo-overlay");
+  ov.classList.add("show");
+  ov.setAttribute("aria-hidden", "false");
 }}
-function hideLoader() {{ document.getElementById("mokugyo-overlay").classList.remove("show"); }}
+function hideLoader() {{
+  const ov = document.getElementById("mokugyo-overlay");
+  ov.classList.remove("show");
+  ov.setAttribute("aria-hidden", "true");
+}}
 function toast(msg) {{
   const el = document.getElementById("toast");
   el.textContent = msg; el.classList.add("show");
@@ -460,9 +702,55 @@ function toast(msg) {{
 }}
 
 function switchTab(name) {{
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  document.querySelectorAll(".tab").forEach(t => {{
+    const active = t.dataset.tab === name;
+    t.classList.toggle("active", active);
+    t.setAttribute("aria-selected", active ? "true" : "false");
+    t.setAttribute("tabindex", active ? "0" : "-1");
+  }});
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
 }}
+
+(function initTabAndModalKeys() {{
+  const tablist = document.querySelector(".tabs[role='tablist']");
+  if (tablist) {{
+    tablist.addEventListener("keydown", (e) => {{
+      const tabs = [...tablist.querySelectorAll("[role='tab']")];
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      const isRtl = document.documentElement.dir === "rtl";
+      let nextIdx = -1;
+      if (e.key === "ArrowRight") nextIdx = (idx + (isRtl ? -1 : 1) + tabs.length) % tabs.length;
+      else if (e.key === "ArrowLeft") nextIdx = (idx + (isRtl ? 1 : -1) + tabs.length) % tabs.length;
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = tabs.length - 1;
+      if (nextIdx >= 0) {{
+        e.preventDefault();
+        switchTab(tabs[nextIdx].dataset.tab);
+        tabs[nextIdx].focus();
+      }}
+    }});
+  }}
+  document.addEventListener("keydown", (e) => {{
+    const m = document.querySelector(".modal-bg.show");
+    if (!m) return;
+    if (e.key === "Escape") {{
+      e.preventDefault();
+      if (m.id === "install-modal") dismissInstall();
+      else closeModal(m.id);
+      return;
+    }}
+    if (e.key === "Tab") {{
+      const focusables = [...m.querySelectorAll("button, input, select, a[href], [tabindex]:not([tabindex='-1'])")]
+        .filter(el => !el.disabled && el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {{ e.preventDefault(); last.focus(); }}
+      else if (!e.shiftKey && document.activeElement === last) {{ e.preventDefault(); first.focus(); }}
+    }}
+  }});
+}})();
 
 async function api(path, opts) {{
   const r = await fetch(path, opts);
@@ -793,8 +1081,7 @@ async function submitIdentify() {{
 }}
 
 async function openShareModal() {{
-  const modal = document.getElementById("share-modal");
-  modal.classList.add("show");
+  openModal("share-modal");
   const btn = document.getElementById("btn-toggle-lan");
   btn.textContent = _hostingMode === "intranet" ? "Switch to Local Only" : "Enable Intranet (LAN)";
   const box = document.getElementById("share-content");
@@ -839,7 +1126,7 @@ async function checkAppInstall() {{
     const st = await api("/api/v1/app/status");
     if (!st.installed) {{
       document.getElementById("btn-install-app").classList.remove("hidden");
-      if (!st.dismissed) document.getElementById("install-modal").classList.add("show");
+      if (!st.dismissed) openModal("install-modal");
     }}
   }} catch (e) {{}}
 }}
@@ -847,16 +1134,17 @@ async function checkAppInstall() {{
 async function installDesktopApp() {{
   if (_deferredPrompt) {{ _deferredPrompt.prompt(); _deferredPrompt = null; }}
   const res = await api("/api/v1/app/install", {{ method: "POST" }});
-  document.getElementById("install-modal").classList.remove("show");
+  closeModal("install-modal");
   if (res.installed) document.getElementById("btn-install-app").classList.add("hidden");
   toast("Desktop app shortcut ready!");
 }}
 
 async function dismissInstall() {{
-  document.getElementById("install-modal").classList.remove("show");
+  closeModal("install-modal");
   await api("/api/v1/app/dismiss-install", {{ method: "POST" }});
 }}
 
+initVoiceI18n();
 refreshAll();
 checkAppInstall();
 </script>
