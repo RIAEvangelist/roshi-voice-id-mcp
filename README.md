@@ -16,6 +16,8 @@
   <a href="https://riaevangelist.github.io/roshi-voice-id-mcp/">Documentation Site</a> ·
   <a href="https://riaevangelist.github.io/roshi-voice-id-mcp/integration.html">Multi-App Integration</a> ·
   <a href="https://riaevangelist.github.io/roshi-voice-id-mcp/privacy.html">Biometric Privacy</a> ·
+  <a href="https://roshi.thewizardnexus.com/">Roshi MCP Storefront</a> ·
+  <a href="https://thewizardnexus.com/">TWiN Hub</a> ·
   <a href="https://github.com/RIAEvangelist/roshi-voice-id-mcp">GitHub Repository</a>
 </p>
 
@@ -124,6 +126,17 @@ curl -k -X POST https://roshi.voice-id.local/api/v1/identify \
 - **Unified OS-Native Vault**: `%LOCALAPPDATA%\TWiN\Roshi-MCP\voice-id\` (Windows), `~/Library/Application Support/TWiN/Roshi-MCP/voice-id/` (macOS), `${XDG_DATA_HOME:-~/.local/share}/TWiN/Roshi-MCP/voice-id/` (Linux).
 - **Embedding-Only Option**: Set `store_audio_clips=false` to keep mathematical voiceprint vectors only without retaining raw audio clips.
 - **Honest Biometric Disclosure**: Voice ID results are probabilistic voiceprint matches for attribution and workflow routing — never presented as forensic legal authentication or a sole high-security authentication gate.
+
+## Accessibility & Internationalization (WAI-ARIA 1.2 + 10 Locales)
+
+- **WAI-ARIA 1.2 & Keyboard Ergonomics:** Semantic landmarks, skip-to-content navigation, accessible labels and live status regions across [`site/app.js`](site/app.js), [`voice_id_mcp/dashboard_studio.py`](voice_id_mcp/dashboard_studio.py), and [`voice_id_mcp/lan_share.py`](voice_id_mcp/lan_share.py).
+- **10 Languages with RTL Support (`Intl.Locale`):** Browser auto-detection and switcher support for `en`, `es`, `zh`, `hi`, `ar` (RTL `dir="rtl"`), `pt`, `fr`, `ja`, `de`, and `ko`.
+
+## The Wizard Nexus (TWiN) & Roshi Ecosystem
+
+- **TWiN Hub & Architecture:** [thewizardnexus.com](https://thewizardnexus.com/) · [Technology Overview](https://thewizardnexus.com/technology.html)
+- **Roshi MCP Storefront:** [roshi.thewizardnexus.com](https://roshi.thewizardnexus.com/) (a la carte & suite bundles)
+- **Connected TWiN Platforms:** [PreCrisis AI](https://precrisis.ai/) · [Redress](https://redress.thewizardnexus.com/) · [Sentinel](https://sentinel.thewizardnexus.com/)
 
 ## License
 
